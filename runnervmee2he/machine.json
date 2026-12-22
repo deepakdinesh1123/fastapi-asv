@@ -1,0 +1,9 @@
+{
+    "arch": "x86_64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "machine": "runnervmee2he",
+    "num_cpu": "4",
+    "os": "Linux 7.0.0-1024-azure",
+    "ram": "16758358016",
+    "version": 1
+}

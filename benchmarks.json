@@ -1,0 +1,248 @@
+{
+    "dependencies.DependencySuite.time_mixed_depends": {
+        "code": "class DependencySuite:\n    def time_mixed_depends(self, depth: int) -> None:\n        response = self.client.get(\"/mixed\")\n        assert response.status_code == 200\n\n    def setup(self, depth: int) -> None:\n        app = FastAPI()\n    \n        sync_dep = _build_sync_chain(depth)\n        yield_dep = _build_yield_chain(depth)\n        mixed_dep = _build_mixed_chain(depth)\n    \n        @app.get(\"/sync\")\n        def sync_endpoint(total: int = Depends(sync_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/yield\")\n        def yield_endpoint(total: int = Depends(yield_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/mixed\")\n        def mixed_endpoint(total: int = Depends(mixed_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "dependencies.DependencySuite.time_mixed_depends",
+        "number": 0,
+        "param_names": [
+            "depth"
+        ],
+        "params": [
+            [
+                "3",
+                "10"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "0384feca13b7350f179335fca465dc80a8929c96de068dd7bebbf1a853a2e8d1",
+        "warmup_time": 0.25
+    },
+    "dependencies.DependencySuite.time_sync_depends": {
+        "code": "class DependencySuite:\n    def time_sync_depends(self, depth: int) -> None:\n        response = self.client.get(\"/sync\")\n        assert response.status_code == 200\n\n    def setup(self, depth: int) -> None:\n        app = FastAPI()\n    \n        sync_dep = _build_sync_chain(depth)\n        yield_dep = _build_yield_chain(depth)\n        mixed_dep = _build_mixed_chain(depth)\n    \n        @app.get(\"/sync\")\n        def sync_endpoint(total: int = Depends(sync_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/yield\")\n        def yield_endpoint(total: int = Depends(yield_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/mixed\")\n        def mixed_endpoint(total: int = Depends(mixed_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "dependencies.DependencySuite.time_sync_depends",
+        "number": 0,
+        "param_names": [
+            "depth"
+        ],
+        "params": [
+            [
+                "3",
+                "10"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "8dd01b84aad777ab52747919d4275fd62e4abd2b3b48db9b780139e30539c3b8",
+        "warmup_time": 0.25
+    },
+    "dependencies.DependencySuite.time_yield_depends": {
+        "code": "class DependencySuite:\n    def time_yield_depends(self, depth: int) -> None:\n        response = self.client.get(\"/yield\")\n        assert response.status_code == 200\n\n    def setup(self, depth: int) -> None:\n        app = FastAPI()\n    \n        sync_dep = _build_sync_chain(depth)\n        yield_dep = _build_yield_chain(depth)\n        mixed_dep = _build_mixed_chain(depth)\n    \n        @app.get(\"/sync\")\n        def sync_endpoint(total: int = Depends(sync_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/yield\")\n        def yield_endpoint(total: int = Depends(yield_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        @app.get(\"/mixed\")\n        def mixed_endpoint(total: int = Depends(mixed_dep)) -> dict[str, int]:\n            return {\"depth\": total}\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "dependencies.DependencySuite.time_yield_depends",
+        "number": 0,
+        "param_names": [
+            "depth"
+        ],
+        "params": [
+            [
+                "3",
+                "10"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "5acf8835dbaf9355522ad732cd3da6d7d7ffd5e74f7600e2b48a9cae6c0eeb77",
+        "warmup_time": 0.25
+    },
+    "imports.ImportSuite.peakmem_import_fastapi": {
+        "code": "class ImportSuite:\n    def peakmem_import_fastapi(self) -> None:\n        # ASV runs each peakmem_* benchmark in a dedicated clean subprocess and\n        # measures peak RSS of that process. Importing fastapi here captures the\n        # cold-import peak memory directly.\n        import fastapi  # noqa: F401",
+        "name": "imports.ImportSuite.peakmem_import_fastapi",
+        "param_names": [],
+        "params": [],
+        "timeout": 60.0,
+        "type": "peakmemory",
+        "unit": "bytes",
+        "version": "926bccc17c40935b58405e9f6af22e611f4d878ca52f707c6dd1dad7958de7aa"
+    },
+    "imports.ImportSuite.time_import_fastapi": {
+        "code": "class ImportSuite:\n    def time_import_fastapi(self) -> None:\n        subprocess.run(\n            [sys.executable, \"-c\", \"import fastapi\"],\n            check=True,\n        )",
+        "min_run_count": 5,
+        "name": "imports.ImportSuite.time_import_fastapi",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "270eda95d296022caf7105449609acb351d72aa9bb4112f835be697f4c421648",
+        "warmup_time": 0.25
+    },
+    "openapi.OpenAPISuite.peakmem_openapi_schema": {
+        "code": "class OpenAPISuite:\n    def peakmem_openapi_schema(self) -> None:\n        self.app.openapi_schema = None\n        schema = self.app.openapi()\n        assert len(schema[\"paths\"]) == 100\n\n    def setup(self) -> None:\n        self.app = _build_100_route_app()",
+        "name": "openapi.OpenAPISuite.peakmem_openapi_schema",
+        "param_names": [],
+        "params": [],
+        "timeout": 60.0,
+        "type": "peakmemory",
+        "unit": "bytes",
+        "version": "a81585e033a824cfbcf3fcc45a1767a620e071f05b295808a99c062c8403d936"
+    },
+    "openapi.OpenAPISuite.time_openapi_schema": {
+        "code": "class OpenAPISuite:\n    def time_openapi_schema(self) -> None:\n        self.app.openapi_schema = None\n        schema = self.app.openapi()\n        assert len(schema[\"paths\"]) == 100\n\n    def setup(self) -> None:\n        self.app = _build_100_route_app()",
+        "min_run_count": 5,
+        "name": "openapi.OpenAPISuite.time_openapi_schema",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "8cc04ffe204d44d02ea94aa468ad1202f517792eb7f46ef3daa26c3dbc49c6d3",
+        "warmup_time": 0.25
+    },
+    "routing.RoutingSuite.time_get_first_route": {
+        "code": "class RoutingSuite:\n    def time_get_first_route(self, route_count: int) -> None:\n        response = self.client.get(self.first_url)\n        assert response.status_code == 200\n\n    def setup(self, route_count: int) -> None:\n        app = FastAPI()\n        for idx in range(route_count):\n            app.add_api_route(\n                f\"/v1/route-{idx}/items/{{item_id}}\",\n                _make_route_handler(idx),\n                methods=[\"GET\"],\n            )\n    \n        self.client = TestClient(app)\n        self.client.__enter__()\n        self.first_url = \"/v1/route-0/items/42?q=fastapi&limit=25\"\n        self.middle_url = f\"/v1/route-{route_count // 2}/items/42?q=fastapi&limit=25\"\n        self.last_url = f\"/v1/route-{route_count - 1}/items/42?q=fastapi&limit=25\"",
+        "min_run_count": 5,
+        "name": "routing.RoutingSuite.time_get_first_route",
+        "number": 0,
+        "param_names": [
+            "route_count"
+        ],
+        "params": [
+            [
+                "10",
+                "100",
+                "500"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "48db68c06b41c8f80c91cd2e6919780077d627c29c6cb8d59f4f17893c697347",
+        "warmup_time": 0.25
+    },
+    "routing.RoutingSuite.time_get_last_route": {
+        "code": "class RoutingSuite:\n    def time_get_last_route(self, route_count: int) -> None:\n        response = self.client.get(self.last_url)\n        assert response.status_code == 200\n\n    def setup(self, route_count: int) -> None:\n        app = FastAPI()\n        for idx in range(route_count):\n            app.add_api_route(\n                f\"/v1/route-{idx}/items/{{item_id}}\",\n                _make_route_handler(idx),\n                methods=[\"GET\"],\n            )\n    \n        self.client = TestClient(app)\n        self.client.__enter__()\n        self.first_url = \"/v1/route-0/items/42?q=fastapi&limit=25\"\n        self.middle_url = f\"/v1/route-{route_count // 2}/items/42?q=fastapi&limit=25\"\n        self.last_url = f\"/v1/route-{route_count - 1}/items/42?q=fastapi&limit=25\"",
+        "min_run_count": 5,
+        "name": "routing.RoutingSuite.time_get_last_route",
+        "number": 0,
+        "param_names": [
+            "route_count"
+        ],
+        "params": [
+            [
+                "10",
+                "100",
+                "500"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "fa13e88bb4efa736e63924e3f3b3b9d14aea4ffef19fe23a23e1e4b31f88f276",
+        "warmup_time": 0.25
+    },
+    "routing.RoutingSuite.time_get_middle_route": {
+        "code": "class RoutingSuite:\n    def time_get_middle_route(self, route_count: int) -> None:\n        response = self.client.get(self.middle_url)\n        assert response.status_code == 200\n\n    def setup(self, route_count: int) -> None:\n        app = FastAPI()\n        for idx in range(route_count):\n            app.add_api_route(\n                f\"/v1/route-{idx}/items/{{item_id}}\",\n                _make_route_handler(idx),\n                methods=[\"GET\"],\n            )\n    \n        self.client = TestClient(app)\n        self.client.__enter__()\n        self.first_url = \"/v1/route-0/items/42?q=fastapi&limit=25\"\n        self.middle_url = f\"/v1/route-{route_count // 2}/items/42?q=fastapi&limit=25\"\n        self.last_url = f\"/v1/route-{route_count - 1}/items/42?q=fastapi&limit=25\"",
+        "min_run_count": 5,
+        "name": "routing.RoutingSuite.time_get_middle_route",
+        "number": 0,
+        "param_names": [
+            "route_count"
+        ],
+        "params": [
+            [
+                "10",
+                "100",
+                "500"
+            ]
+        ],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "a7ac4d436d437726c1ed5a62162bde5ccc59aa15df0af312e87de28af91da030",
+        "warmup_time": 0.25
+    },
+    "validation.ValidationSuite.time_serialize_json_response": {
+        "code": "class ValidationSuite:\n    def time_serialize_json_response(self) -> None:\n        response = self.client.get(\"/orders/serialize-json\")\n        assert response.status_code == 200\n\n    def setup(self) -> None:\n        payload_dict = _sample_order_dict()\n        self.payload_bytes = json.dumps(payload_dict).encode(\"utf-8\")\n        self.headers = {\"content-type\": \"application/json\"}\n        preloaded_order = OrderPayload.model_validate(payload_dict)\n    \n        app = FastAPI()\n    \n        @app.post(\n            \"/orders/json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def create_order_json(order: OrderPayload) -> OrderPayload:\n            return order\n    \n        @app.get(\n            \"/orders/serialize-json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def serialize_order_json() -> OrderPayload:\n            return preloaded_order\n    \n        if HAS_ORJSON:\n    \n            @app.post(\n                \"/orders/orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def create_order_orjson(order: OrderPayload) -> OrderPayload:\n                return order\n    \n            @app.get(\n                \"/orders/serialize-orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def serialize_order_orjson() -> OrderPayload:\n                return preloaded_order\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "validation.ValidationSuite.time_serialize_json_response",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "98386c4634345a9093a4fda44eb0919d731defbcae107dc6eb8affee80ba6b59",
+        "warmup_time": 0.25
+    },
+    "validation.ValidationSuite.time_serialize_orjson_response": {
+        "code": "class ValidationSuite:\n    def time_serialize_orjson_response(self) -> None:\n        if not HAS_ORJSON:\n            raise NotImplementedError(\"orjson optional dependency is not installed\")\n        response = self.client.get(\"/orders/serialize-orjson\")\n        assert response.status_code == 200\n\n    def setup(self) -> None:\n        payload_dict = _sample_order_dict()\n        self.payload_bytes = json.dumps(payload_dict).encode(\"utf-8\")\n        self.headers = {\"content-type\": \"application/json\"}\n        preloaded_order = OrderPayload.model_validate(payload_dict)\n    \n        app = FastAPI()\n    \n        @app.post(\n            \"/orders/json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def create_order_json(order: OrderPayload) -> OrderPayload:\n            return order\n    \n        @app.get(\n            \"/orders/serialize-json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def serialize_order_json() -> OrderPayload:\n            return preloaded_order\n    \n        if HAS_ORJSON:\n    \n            @app.post(\n                \"/orders/orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def create_order_orjson(order: OrderPayload) -> OrderPayload:\n                return order\n    \n            @app.get(\n                \"/orders/serialize-orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def serialize_order_orjson() -> OrderPayload:\n                return preloaded_order\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "validation.ValidationSuite.time_serialize_orjson_response",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "5189bf2b20a37205a1fbee6a7c1a1aa541085c42a503acb830fb8350b144ded5",
+        "warmup_time": 0.25
+    },
+    "validation.ValidationSuite.time_validate_and_json_response": {
+        "code": "class ValidationSuite:\n    def time_validate_and_json_response(self) -> None:\n        response = self.client.post(\n            \"/orders/json\",\n            content=self.payload_bytes,\n            headers=self.headers,\n        )\n        assert response.status_code == 200\n\n    def setup(self) -> None:\n        payload_dict = _sample_order_dict()\n        self.payload_bytes = json.dumps(payload_dict).encode(\"utf-8\")\n        self.headers = {\"content-type\": \"application/json\"}\n        preloaded_order = OrderPayload.model_validate(payload_dict)\n    \n        app = FastAPI()\n    \n        @app.post(\n            \"/orders/json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def create_order_json(order: OrderPayload) -> OrderPayload:\n            return order\n    \n        @app.get(\n            \"/orders/serialize-json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def serialize_order_json() -> OrderPayload:\n            return preloaded_order\n    \n        if HAS_ORJSON:\n    \n            @app.post(\n                \"/orders/orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def create_order_orjson(order: OrderPayload) -> OrderPayload:\n                return order\n    \n            @app.get(\n                \"/orders/serialize-orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def serialize_order_orjson() -> OrderPayload:\n                return preloaded_order\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "validation.ValidationSuite.time_validate_and_json_response",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "bc2cff9d03a3c8f957ff3942c7ef8a33b0d91869bb9262864e40c359f36bce67",
+        "warmup_time": 0.25
+    },
+    "validation.ValidationSuite.time_validate_and_orjson_response": {
+        "code": "class ValidationSuite:\n    def time_validate_and_orjson_response(self) -> None:\n        if not HAS_ORJSON:\n            raise NotImplementedError(\"orjson optional dependency is not installed\")\n        response = self.client.post(\n            \"/orders/orjson\",\n            content=self.payload_bytes,\n            headers=self.headers,\n        )\n        assert response.status_code == 200\n\n    def setup(self) -> None:\n        payload_dict = _sample_order_dict()\n        self.payload_bytes = json.dumps(payload_dict).encode(\"utf-8\")\n        self.headers = {\"content-type\": \"application/json\"}\n        preloaded_order = OrderPayload.model_validate(payload_dict)\n    \n        app = FastAPI()\n    \n        @app.post(\n            \"/orders/json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def create_order_json(order: OrderPayload) -> OrderPayload:\n            return order\n    \n        @app.get(\n            \"/orders/serialize-json\",\n            response_model=OrderPayload,\n            response_class=JSONResponse,\n        )\n        def serialize_order_json() -> OrderPayload:\n            return preloaded_order\n    \n        if HAS_ORJSON:\n    \n            @app.post(\n                \"/orders/orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def create_order_orjson(order: OrderPayload) -> OrderPayload:\n                return order\n    \n            @app.get(\n                \"/orders/serialize-orjson\",\n                response_model=OrderPayload,\n                response_class=ORJSONResponse,\n            )\n            def serialize_order_orjson() -> OrderPayload:\n                return preloaded_order\n    \n        self.client = TestClient(app)\n        self.client.__enter__()",
+        "min_run_count": 5,
+        "name": "validation.ValidationSuite.time_validate_and_orjson_response",
+        "number": 0,
+        "param_names": [],
+        "params": [],
+        "rounds": 2,
+        "sample_time": 0.01,
+        "timeout": 60.0,
+        "type": "time",
+        "unit": "seconds",
+        "version": "db431bd6a37161db54ef08b5b4796c3a140b227d5d5d0a89e6e2065c1c093d89",
+        "warmup_time": 0.25
+    },
+    "version": 2
+}
