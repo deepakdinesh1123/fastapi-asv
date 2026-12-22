@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "project": "fastapi",
+    "project_url": "https://github.com/fastapi/fastapi",
+    "repo": "https://github.com/fastapi/fastapi.git",
+    "dvcs": "git",
+    "environment_type": "uv",
+    "env_dir": ".asv/env",
+    "results_dir": "results",
+    "html_dir": "html",
+    "branches": ["master"],
+    "pythons": ["3.12"],
+    "matrix": {
+        "pydantic>=2,<3": [""],
+        "httpx": [""],
+        "orjson": [""]
+    },
+    "build_command": [
+        "python -m pip wheel --no-deps --no-cache-dir -w {build_cache_dir} {build_dir}"
+    ],
+    "default_benchmark_timeout": 120,
+    "regressions_thresholds": {
+        "all": 0.08,
+        "peakmem_.*": 0.05
+    }
+}

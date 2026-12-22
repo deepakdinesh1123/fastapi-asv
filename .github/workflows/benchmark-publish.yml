@@ -1,0 +1,106 @@
+name: Nightly Benchmarks & Publish
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      commits:
+        description: 'Optional space-separated FastAPI tags/commits to backfill (e.g. "0.115.0 0.125.0 0.135.0 0.145.0 0.155.0 0.165.0 0.168.4"). Leave empty to run NEW.'
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  benchmark-and-publish:
+    name: Run benchmarks and publish report
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout benchmark suite
+        uses: actions/checkout@v4
+
+      - name: Checkout dedicated results branch
+        run: |
+          if git ls-remote --exit-code --heads origin results >/dev/null 2>&1; then
+            git fetch origin results
+            git worktree add results origin/results
+          else
+            git worktree add --orphan -b results results
+          fi
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install benchmark harness dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Restore ASV environments
+        uses: actions/cache@v4
+        with:
+          path: .asv/env
+          key: asv-${{ runner.os }}-py312-${{ hashFiles('asv.conf.json', 'uv.lock') }}
+          restore-keys: |
+            asv-${{ runner.os }}-py312-
+
+      - name: Configure ASV machine metadata
+        run: uv run asv machine --yes
+
+      - name: Benchmark FastAPI commits
+        env:
+          BACKFILL_COMMITS: ${{ inputs.commits }}
+        run: |
+          if [ -n "$BACKFILL_COMMITS" ]; then
+            printf '%s\n' $BACKFILL_COMMITS > /tmp/asv-commits.txt
+            echo "Running historical backfill for:"
+            cat /tmp/asv-commits.txt
+            uv run asv run --skip-existing-successful HASHFILE:/tmp/asv-commits.txt
+          else
+            uv run asv run NEW
+          fi
+
+      - name: Commit JSON benchmark results to results branch
+        run: |
+          cd results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -maxdepth 3 -name '*.json' -print0 | xargs -0 -r git add
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(results): update FastAPI ASV benchmark results"
+            git push origin HEAD:results
+          else
+            echo "No new JSON benchmark results to commit."
+          fi
+
+      - name: Generate static HTML report
+        run: |
+          uv run asv publish
+          touch html/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: html
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

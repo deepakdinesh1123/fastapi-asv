@@ -1,0 +1,71 @@
+name: PR Benchmarks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Compare base vs. head
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install benchmark harness dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Restore ASV environments
+        uses: actions/cache@v4
+        with:
+          path: .asv/env
+          key: asv-${{ runner.os }}-py312-${{ hashFiles('asv.conf.json', 'uv.lock') }}
+          restore-keys: |
+            asv-${{ runner.os }}-py312-
+
+      - name: Configure ASV machine metadata
+        run: uv run asv machine --yes
+
+      - name: Run continuous benchmark comparison
+        id: compare
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
+        run: |
+          set -o pipefail
+          {
+            echo "## FastAPI ASV Benchmark Comparison"
+            echo ""
+            echo "> **Note:** Results are collected on shared GitHub-hosted runners and should be interpreted as relative deltas rather than absolute latency numbers."
+            echo ""
+            echo '```text'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          set +e
+          uv run asv continuous \
+            --interleave-rounds \
+            --rounds 2 \
+            --factor 1.08 \
+            "$BASE_SHA" HEAD 2>&1 | tee asv-continuous.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+
+          cat asv-continuous.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$STATUS"

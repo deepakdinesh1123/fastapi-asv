@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# ASV artifacts
+.asv/
+html/
+fastapi/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
